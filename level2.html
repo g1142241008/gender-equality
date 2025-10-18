@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDGs 性別平權 - 情境題</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #FFE5B4 0%, #FFB6C1 100%);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 100;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #E91E63;
+        }
+
+        .score {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4CAF50;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .game-container {
+            width: 100%;
+            min-height: calc(100vh - 80px);
+            position: relative;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255,107,107,0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 40%, rgba(78,205,196,0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(255,195,113,0.3) 0%, transparent 50%);
+        }
+
+        /* 遊樂設施背景裝飾 */
+        .amusement-park {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .facility {
+            position: absolute;
+            font-size: 60px;
+            opacity: 0.4;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .facility:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .facility:nth-child(2) { top: 15%; right: 15%; animation-delay: 0.5s; }
+        .facility:nth-child(3) { top: 40%; left: 5%; animation-delay: 1s; }
+        .facility:nth-child(4) { top: 45%; right: 8%; animation-delay: 1.5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* 花朵容器 */
+        .flowers-container {
+            position: relative;
+            min-height: 600px;
+            z-index: 10;
+            padding: 40px 20px;
+        }
+
+        .flower-item {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .flower-item:hover {
+            transform: scale(1.2);
+        }
+
+        .flower-icon {
+            font-size: 80px;
+            filter: drop-shadow(3px 3px 6px rgba(0,0,0,0.3));
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .flower-number {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            color: #E91E63;
+            padding: 5px 12px;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        /* 題目模態框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 900px;
+            width: 90%;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .question-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .question-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #E91E63;
+            margin-bottom: 10px;
+        }
+
+        .question-subtitle {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .drag-area {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .items-pool {
+            flex: 1;
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 15px;
+            min-height: 200px;
+        }
+
+        .items-pool-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .drop-zones {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .drop-zone {
+            background: #fff;
+            border: 3px dashed #ccc;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 150px;
+            transition: all 0.3s ease;
+        }
+
+        .drop-zone.drag-over {
+            background: #e3f2fd;
+            border-color: #2196F3;
+            transform: scale(1.02);
+        }
+
+        .drop-zone-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .drop-zone.equal .drop-zone-title {
+            color: #4CAF50;
+        }
+
+        .drop-zone.unequal .drop-zone-title {
+            color: #f44336;
+        }
+
+        .drag-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: move;
+            font-size: 16px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .drag-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .drag-item.dragging {
+            opacity: 0.5;
+        }
+
+        .drag-item.correct {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        }
+
+        .drag-item.incorrect {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+        }
+
+        .submit-btn {
+            background: #E91E63;
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #C2185B;
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* 結果模態框 */
+        .result-modal {
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .result-title.master {
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .result-title.progress {
+            color: #2196F3;
+        }
+
+        .result-title.tryagain {
+            color: #FF9800;
+        }
+
+        .result-message {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .result-btn {
+            background: #2196F3;
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: background 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .result-btn:hover {
+            background: #1976D2;
+        }
+
+        .result-btn.gold {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #333;
+        }
+
+        .result-btn.gold:hover {
+            background: linear-gradient(135deg, #FFA500 0%, #FF8C00 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">SDGs 性別平權-情境題</div>
+        <div class="score">答對題數：<span id="correctCount">0</span> / 6</div>
+    </div>
+
+    <div class="game-container">
+        <div class="amusement-park">
+            <div class="facility">🎡</div>
+            <div class="facility">🎢</div>
+            <div class="facility">🎠</div>
+            <div class="facility">🎪</div>
+        </div>
+
+        <div class="flowers-container" id="flowersContainer"></div>
+    </div>
+
+    <div class="modal" id="questionModal">
+        <div class="modal-content">
+            <div class="question-header">
+                <div class="question-title">題組 <span id="currentGroup">1</span></div>
+                <div class="question-subtitle">請將下列敘述拖曳到正確的分類中</div>
+            </div>
+
+            <div class="drag-area">
+                <div class="items-pool">
+                    <div class="items-pool-title">📝 待分類項目</div>
+                    <div id="itemsPool"></div>
+                </div>
+
+                <div class="drop-zones">
+                    <div class="drop-zone equal" data-type="equal">
+                        <div class="drop-zone-title">✅ 性別平等</div>
+                        <div class="items-container" id="equalZone"></div>
+                    </div>
+                    <div class="drop-zone unequal" data-type="unequal">
+                        <div class="drop-zone-title">❌ 性別不平等</div>
+                        <div class="items-container" id="unequalZone"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="submit-btn" id="submitBtn" disabled>確認答案</button>
+        </div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-content result-modal">
+            <div class="result-icon" id="resultIcon"></div>
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-message" id="resultMessage"></div>
+            <div id="resultButtons"></div>
+        </div>
+    </div>
+
+    <script>
+        // 題組資料
+        const questionGroups = [
+            {
+                items: [
+                    { text: "男女同工同酬是基本權益", type: "equal" },
+                    { text: "認為女性不適合擔任主管", type: "unequal" }
+                ]
+            },
+            {
+                items: [
+                    { text: "爸爸參與育兒是理所當然的", type: "equal" },
+                    { text: "家務一定要由媽媽負責", type: "unequal" }
+                ]
+            },
+            {
+                items: [
+                    { text: "尊重每個人的職業選擇", type: "equal" },
+                    { text: "男生一定要堅強不能哭", type: "unequal" }
+                ]
+            }
+        ];
+
+        let currentGroupIndex = -1;
+        let correctAnswers = 0;
+        let completedGroups = new Set();
+        let draggedElement = null;
+        let userAnswers = {};
+
+        // 初始化遊戲
+        function initGame() {
+            createFlowers();
+        }
+
+        // 創建隨機位置的花朵
+        function createFlowers() {
+            const container = document.getElementById('flowersContainer');
+            const containerWidth = container.offsetWidth;
+            const flowers = ['🌸', '🌺', '🌻'];
+            
+            const positions = [];
+            const minDistance = 150;
+
+            // 生成不重疊的隨機位置
+            for (let i = 0; i < 3; i++) {
+                let x, y;
+                let isValid = false;
+
+                while (!isValid) {
+                    x = Math.random() * (containerWidth - 150) + 50;
+                    y = Math.random() * 200 + 300; // 下半部
+                    
+                    isValid = true;
+                    for (let pos of positions) {
+                        const distance = Math.sqrt(Math.pow(x - pos.x, 2) + Math.pow(y - pos.y, 2));
+                        if (distance < minDistance) {
+                            isValid = false;
+                            break;
+                        }
+                    }
+                }
+
+                positions.push({ x, y });
+
+                const flower = document.createElement('div');
+                flower.className = 'flower-item';
+                flower.style.left = x + 'px';
+                flower.style.top = y + 'px';
+                flower.dataset.index = i;
+                flower.innerHTML = `
+                    <div class="flower-icon">${flowers[i]}</div>
+                    <div class="flower-number">${i + 1}</div>
+                `;
+                flower.addEventListener('click', () => openQuestion(i));
+                container.appendChild(flower);
+            }
+        }
+
+        // 開啟題目
+        function openQuestion(index) {
+            if (completedGroups.has(index)) {
+                return;
+            }
+
+            currentGroupIndex = index;
+            const modal = document.getElementById('questionModal');
+            const group = questionGroups[index];
+
+            document.getElementById('currentGroup').textContent = index + 1;
+
+            // 顯示待分類項目
+            const itemsPool = document.getElementById('itemsPool');
+            itemsPool.innerHTML = '';
+            
+            group.items.forEach((item, i) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'drag-item';
+                itemDiv.draggable = true;
+                itemDiv.textContent = item.text;
+                itemDiv.dataset.type = item.type;
+                itemDiv.dataset.itemIndex = i;
+                
+                itemDiv.addEventListener('dragstart', handleDragStart);
+                itemDiv.addEventListener('dragend', handleDragEnd);
+                
+                itemsPool.appendChild(itemDiv);
+            });
+
+            // 清空分類區
+            document.getElementById('equalZone').innerHTML = '';
+            document.getElementById('unequalZone').innerHTML = '';
+
+            // 設置拖放區域
+            setupDropZones();
+
+            document.getElementById('submitBtn').disabled = true;
+            modal.classList.add('active');
+        }
+
+        // 設置拖放區域
+        function setupDropZones() {
+            const dropZones = document.querySelectorAll('.drop-zone');
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('drop', handleDrop);
+                zone.addEventListener('dragleave', handleDragLeave);
+            });
+        }
+
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+
+            if (draggedElement) {
+                const dropZone = e.currentTarget;
+                const container = dropZone.querySelector('.items-container');
+                container.appendChild(draggedElement);
+
+                // 檢查是否所有項目都已分類
+                checkAllItemsPlaced();
+            }
+        }
+
+        function checkAllItemsPlaced() {
+            const itemsPool = document.getElementById('itemsPool');
+            const equalZone = document.getElementById('equalZone');
+            const unequalZone = document.getElementById('unequalZone');
+
+            const totalPlaced = equalZone.children.length + unequalZone.children.length;
+            const totalItems = questionGroups[currentGroupIndex].items.length;
+
+            document.getElementById('submitBtn').disabled = (totalPlaced !== totalItems);
+        }
+
+        // 提交答案
+        document.getElementById('submitBtn').addEventListener('click', () => {
+            const equalZone = document.getElementById('equalZone');
+            const unequalZone = document.getElementById('unequalZone');
+
+            let groupCorrect = 0;
+
+            // 檢查平等區
+            Array.from(equalZone.children).forEach(item => {
+                if (item.dataset.type === 'equal') {
+                    item.classList.add('correct');
+                    groupCorrect++;
+                } else {
+                    item.classList.add('incorrect');
+                }
+            });
+
+            // 檢查不平等區
+            Array.from(unequalZone.children).forEach(item => {
+                if (item.dataset.type === 'unequal') {
+                    item.classList.add('correct');
+                    groupCorrect++;
+                } else {
+                    item.classList.add('incorrect');
+                }
+            });
+
+            correctAnswers += groupCorrect;
+            document.getElementById('correctCount').textContent = correctAnswers;
+
+            completedGroups.add(currentGroupIndex);
+
+            document.getElementById('submitBtn').disabled = true;
+
+            setTimeout(() => {
+                document.getElementById('questionModal').classList.remove('active');
+                
+                if (completedGroups.size === 3) {
+                    showResult();
+                }
+            }, 2500);
+        });
+
+        // 顯示結果
+        function showResult() {
+            const resultModal = document.getElementById('resultModal');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultMessage = document.getElementById('resultMessage');
+            const resultButtons = document.getElementById('resultButtons');
+
+            let level, icon, titleClass, message, buttonHTML;
+
+            if (correctAnswers === 6) {
+                level = '平權達人';
+                icon = '🏆';
+                titleClass = 'master';
+                message = `太棒了！你完全答對了！<br>你對性別平權有深刻的理解，是真正的平權達人！`;
+                buttonHTML = '<a href="certificate.html" class="result-btn gold">下載學習證書 📜</a>';
+            } else if (correctAnswers >= 4) {
+                level = '進步中';
+                icon = '📈';
+                titleClass = 'progress';
+                message = `不錯喔！你答對了 ${correctAnswers} 題！<br>繼續努力，你正在進步中！`;
+                buttonHTML = '<button class="result-btn" onclick="retry()">再次挑戰</button>';
+            } else {
+                level = '再加油';
+                icon = '💪';
+                titleClass = 'tryagain';
+                message = `你答對了 ${correctAnswers} 題<br>別氣餒，再試一次吧！`;
+                buttonHTML = '<button class="result-btn" onclick="retry()">再次挑戰</button>';
+            }
+
+            resultIcon.textContent = icon;
+            resultTitle.textContent = level;
+            resultTitle.className = 'result-title ' + titleClass;
+            resultMessage.innerHTML = message;
+            resultButtons.innerHTML = buttonHTML;
+
+            resultModal.classList.add('active');
+        }
+
+        // 重新挑戰
+        function retry() {
+            location.reload();
+        }
+
+        // 初始化遊戲
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>

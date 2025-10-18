@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDGs 性別平權學習證書</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "微軟正黑體", serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .input-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .input-section h2 {
+            color: #E91E63;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .name-input-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .name-input-group label {
+            font-size: 18px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .name-input-group input {
+            padding: 12px 20px;
+            font-size: 18px;
+            border: 2px solid #E91E63;
+            border-radius: 10px;
+            width: 250px;
+            font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif;
+        }
+
+        .name-input-group input:focus {
+            outline: none;
+            border-color: #C2185B;
+            box-shadow: 0 0 10px rgba(233, 30, 99, 0.3);
+        }
+
+        .preview-btn {
+            background: #2196F3;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            margin-left: 10px;
+        }
+
+        .preview-btn:hover {
+            background: #1976D2;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+            display: block;
+            margin: 20px auto;
+        }
+
+        .download-btn:hover {
+            background: linear-gradient(135deg, #45a049 0%, #388E3C 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.6);
+        }
+
+        .download-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 證書樣式 */
+        .certificate {
+            border: 15px solid #E91E63;
+            border-image: linear-gradient(45deg, #E91E63, #9C27B0, #2196F3, #4CAF50) 1;
+            padding: 60px 40px;
+            background: 
+                linear-gradient(to bottom right, #fff9e6 0%, #ffffff 100%),
+                repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(233, 30, 99, 0.03) 10px, rgba(233, 30, 99, 0.03) 20px);
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .certificate::before {
+            content: '🏆';
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 60px;
+            opacity: 0.8;
+        }
+
+        .certificate-header {
+            text-align: center;
+            margin-bottom: 40px;
+            margin-top: 40px;
+        }
+
+        .certificate-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #E91E63;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .certificate-subtitle {
+            font-size: 20px;
+            color: #666;
+            font-weight: normal;
+        }
+
+        .certificate-body {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .certificate-text {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .recipient-name {
+            font-size: 40px;
+            font-weight: bold;
+            color: #2196F3;
+            margin: 30px 0;
+            padding: 20px;
+            border-bottom: 3px solid #E91E63;
+            display: inline-block;
+            min-width: 300px;
+            font-family: "標楷體", "DFKai-SB", serif;
+        }
+
+        .recipient-name.empty {
+            color: #ccc;
+        }
+
+        .achievement-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #E91E63 0%, #9C27B0 100%);
+            color: white;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .certificate-description {
+            font-size: 18px;
+            color: #555;
+            line-height: 1.8;
+            margin: 30px 0;
+        }
+
+        .certificate-footer {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 2px solid #E91E63;
+        }
+
+        .signature-block {
+            text-align: center;
+        }
+
+        .signature-line {
+            width: 200px;
+            border-top: 2px solid #333;
+            margin: 10px auto;
+        }
+
+        .signature-label {
+            font-size: 16px;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .certificate-date {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 16px;
+            color: #666;
+        }
+
+        .decorative-corner {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.3;
+        }
+
+        .corner-tl { top: 30px; left: 30px; }
+        .corner-tr { top: 30px; right: 30px; }
+        .corner-bl { bottom: 30px; left: 30px; }
+        .corner-br { bottom: 30px; right: 30px; }
+
+        /* 列印樣式 */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+                padding: 20px;
+                max-width: 100%;
+            }
+
+            .input-section,
+            .download-btn {
+                display: none;
+            }
+
+            .certificate {
+                page-break-inside: avoid;
+                margin: 0;
+            }
+        }
+
+        @page {
+            size: A4 landscape;
+            margin: 1cm;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="input-section" id="inputSection">
+            <h2>🎓 請填寫您的姓名以生成證書</h2>
+            <div class="name-input-group">
+                <label for="nameInput">姓名：</label>
+                <input type="text" id="nameInput" placeholder="請輸入您的姓名" maxlength="20">
+                <button class="preview-btn" onclick="updateName()">預覽證書</button>
+            </div>
+        </div>
+
+        <div class="certificate" id="certificate">
+            <div class="decorative-corner corner-tl">🌸</div>
+            <div class="decorative-corner corner-tr">🌺</div>
+            <div class="decorative-corner corner-bl">🌻</div>
+            <div class="decorative-corner corner-br">🌼</div>
+
+            <div class="certificate-header">
+                <div class="certificate-title">學習成就證書</div>
+                <div class="certificate-subtitle">Certificate of Achievement</div>
+            </div>
+
+            <div class="certificate-body">
+                <div class="certificate-text">
+                    茲證明
+                </div>
+
+                <div class="recipient-name empty" id="recipientName">
+                    ＿＿＿＿＿
+                </div>
+
+                <div class="certificate-text">
+                    已完成
+                </div>
+
+                <div class="achievement-title">
+                    SDGs 性別平權小達人
+                </div>
+
+                <div class="certificate-description">
+                    在學習過程中表現優異，<br>
+                    充分理解聯合國永續發展目標第5項「性別平等」的核心概念，<br>
+                    展現對性別平權議題的深刻認識與實踐能力。<br>
+                    特此頒發此證書以資鼓勵。
+                </div>
+            </div>
+
+            <div class="certificate-footer">
+                <div class="signature-block">
+                    <div class="signature-line"></div>
+                    <div class="signature-label">指導單位</div>
+                </div>
+                <div class="signature-block">
+                    <div class="signature-line"></div>
+                    <div class="signature-label">發證日期</div>
+                </div>
+            </div>
+
+            <div class="certificate-date" id="certificateDate"></div>
+        </div>
+
+        <button class="download-btn" id="downloadBtn" disabled onclick="downloadCertificate()">
+            📥 下載證書（列印或存檔）
+        </button>
+    </div>
+
+    <script>
+        // 顯示當前日期
+        function displayDate() {
+            const date = new Date();
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            document.getElementById('certificateDate').textContent = 
+                `${year} 年 ${month} 月 ${day} 日`;
+        }
+
+        // 更新姓名
+        function updateName() {
+            const nameInput = document.getElementById('nameInput');
+            const recipientName = document.getElementById('recipientName');
+            const downloadBtn = document.getElementById('downloadBtn');
+            
+            const name = nameInput.value.trim();
+            
+            if (name) {
+                recipientName.textContent = name;
+                recipientName.classList.remove('empty');
+                downloadBtn.disabled = false;
+            } else {
+                alert('請輸入您的姓名！');
+                recipientName.textContent = '＿＿＿＿＿';
+                recipientName.classList.add('empty');
+                downloadBtn.disabled = true;
+            }
+        }
+
+        // 監聽 Enter 鍵
+        document.getElementById('nameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                updateName();
+            }
+        });
+
+        // 下載證書（使用列印功能）
+        function downloadCertificate() {
+            const name = document.getElementById('nameInput').value.trim();
+            
+            if (!name) {
+                alert('請先填寫姓名並點擊「預覽證書」！');
+                return;
+            }
+
+            // 確保姓名已更新
+            document.getElementById('recipientName').textContent = name;
+            
+            // 使用列印功能
+            window.print();
+        }
+
+        // 頁面載入時顯示日期
+        window.addEventListener('load', () => {
+            displayDate();
+        });
+
+        // 列印前確保姓名已填入
+        window.addEventListener('beforeprint', () => {
+            const name = document.getElementById('nameInput').value.trim();
+            if (name) {
+                document.getElementById('recipientName').textContent = name;
+                document.getElementById('recipientName').classList.remove('empty');
+            }
+        });
+    </script>
+</body>
+</html>
